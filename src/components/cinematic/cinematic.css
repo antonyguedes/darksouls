@@ -1,0 +1,325 @@
+/*
+ * Cinematic component base — import ONCE from globals.css, right after `@import "tailwindcss";`
+ *   @import "../components/cinematic/cinematic.css";
+ *
+ * The site's palette lives in globals.css as plain CSS variables (:root { --bg; --fg; ... }).
+ * This file maps them to Tailwind tokens (bg-bg, text-fg, text-muted, border-line, bg-accent ...),
+ * defines the type scale, easing tokens, the glass material, the reveal system and the
+ * ?qa=1 / reduced-motion overrides that every component relies on.
+ */
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --font-display: var(--font-display-family, ui-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-sans-family, ui-sans-serif), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-mono-family, ui-monospace), "SFMono-Regular", Menlo, monospace;
+}
+
+@theme {
+  /* Type scale (override per site in globals.css @theme) */
+  --text-mega: clamp(3.5rem, 12vw, 11rem);
+  --text-mega--line-height: 0.82;
+  --text-mega--letter-spacing: -0.055em;
+  --text-display: clamp(2.5rem, 5.2vw, 5rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.03em;
+  --text-h2: clamp(1.875rem, 3.4vw, 3.25rem);
+  --text-h2--line-height: 1;
+  --text-h2--letter-spacing: -0.025em;
+  --text-h3: clamp(1.25rem, 1.9vw, 1.625rem);
+  --text-h3--line-height: 1.1;
+  --text-h3--letter-spacing: -0.02em;
+  --text-lede: clamp(1rem, 1.1vw, 1.125rem);
+  --text-lede--line-height: 1.55;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.22em;
+
+  /* Motion vocabulary (mirrors catalog/motion-modes.yaml) */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-cine: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-state: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- Rendering defaults ---------- */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+body {
+  overflow-x: clip;
+}
+::selection {
+  background: color-mix(in oklab, var(--accent) 38%, transparent);
+  color: var(--fg);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Lenis ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ---------- Materials ---------- */
+@utility glass {
+  background: linear-gradient(180deg, var(--glass-hi, rgb(255 255 255 / 0.11)), var(--glass, rgb(255 255 255 / 0.05)));
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-border, rgb(255 255 255 / 0.16)),
+    inset 0 0 0 1px var(--glass-border, rgb(255 255 255 / 0.16)),
+    0 12px 32px -12px rgb(0 0 0 / 0.45);
+}
+@utility glass-strong {
+  background: color-mix(in oklab, var(--bg) 70%, transparent);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: inset 0 0 0 1px var(--glass-border, rgb(255 255 255 / 0.16)), 0 18px 40px -16px rgb(0 0 0 / 0.55);
+}
+@utility container-cine {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
+}
+@utility section-pad {
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  letter-spacing: var(--text-eyebrow--letter-spacing);
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+@utility text-shadow-media {
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.42);
+}
+@utility text-shadow-display {
+  text-shadow: 0 16px 38px rgb(0 0 0 / 0.32);
+}
+
+/* ---------- Reveal system ----------
+ * <Reveal> renders [data-reveal]; SmoothScrollProvider observes [data-reveal] and [data-observe]
+ * and adds [data-in] when they enter the viewport. Hidden states only exist when JS is alive (.js).
+ */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(var(--reveal-x, 0px), var(--reveal-y, 24px), 0) scale(var(--reveal-scale, 1));
+  filter: blur(var(--reveal-blur, 0px));
+  transition:
+    opacity var(--reveal-duration, 0.9s) var(--ease-out-quint) var(--reveal-delay, 0s),
+    transform var(--reveal-duration, 0.9s) var(--ease-out-quint) var(--reveal-delay, 0s),
+    filter var(--reveal-duration, 0.9s) var(--ease-out-quint) var(--reveal-delay, 0s);
+}
+.js [data-reveal][data-in] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* Word mask reveal (WordMaskReveal) — words are wrapped server-side, no layout shift. */
+.cws-w {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  padding: 0.12em 0.06em 0.14em;
+  margin: -0.12em -0.06em -0.14em;
+}
+.cws-wi {
+  display: inline-block;
+  transition:
+    transform var(--cws-duration, 1.1s) var(--ease-out-expo) calc(var(--cws-delay, 0s) + var(--i, 0) * var(--cws-stagger, 70ms)),
+    opacity var(--cws-duration, 1.1s) var(--ease-out-quint) calc(var(--cws-delay, 0s) + var(--i, 0) * var(--cws-stagger, 70ms)),
+    filter var(--cws-duration, 1.1s) var(--ease-out-quint) calc(var(--cws-delay, 0s) + var(--i, 0) * var(--cws-stagger, 70ms));
+}
+.js .cws-words:not([data-in]) .cws-wi {
+  transform: translate3d(0, 112%, 0) rotate(2deg);
+}
+.js .cws-words[data-variant="blur"] .cws-w {
+  overflow: visible;
+}
+.js .cws-words[data-variant="blur"]:not([data-in]) .cws-wi {
+  transform: translate3d(0, 0.25em, 0);
+  opacity: 0;
+  filter: blur(12px);
+}
+
+/* Fail-safe: if hydration never happens, show everything after 3.5s. */
+@keyframes cws-failsafe {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.js:not([data-hydrated]) [data-reveal],
+.js:not([data-hydrated]) .cws-wi {
+  animation: cws-failsafe 0.01s linear 3.5s forwards;
+}
+
+/* ---------- Still mode: ?qa=1 and prefers-reduced-motion ----------
+ * Every animated element either uses [data-reveal], .cws-wi, or opts in with [data-still-final].
+ */
+html[data-qa] [data-reveal],
+html[data-qa] .cws-wi,
+html[data-qa] [data-still-final] {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal],
+  .js .cws-wi,
+  [data-still-final] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Component extras ---------- */
+
+/* InlineMediaHeadline pills expand from zero width */
+.cws-media {
+  width: var(--mw, 1.7em);
+  transition:
+    width 1.2s var(--ease-out-expo) calc(var(--cws-delay, 0s) + var(--i, 0) * var(--cws-stagger, 70ms) + 0.1s),
+    margin 1.2s var(--ease-out-expo) calc(var(--cws-delay, 0s) + var(--i, 0) * var(--cws-stagger, 70ms) + 0.1s);
+}
+.js .cws-words:not([data-in]) .cws-media {
+  width: 0;
+  margin-inline: 0;
+}
+
+/* SplitHorizonBar hairline draws outwards */
+.cws-hline {
+  transform: scaleX(1);
+  transition: transform 1.4s var(--ease-out-expo) 0.2s;
+}
+.js .cws-horizon:not([data-in]) .cws-hline {
+  transform: scaleX(0);
+}
+
+/* LineMaskReveal: hidden until SplitText is ready */
+.js [data-lines]:not([data-in]) {
+  opacity: 0;
+}
+.cws-line {
+  padding-bottom: 0.08em;
+}
+
+html[data-qa] .cws-media,
+html[data-qa] .cws-hline,
+html[data-qa] [data-lines] {
+  width: var(--mw, auto);
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+html[data-qa] .cws-hline {
+  width: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .cws-words .cws-media {
+    width: var(--mw, 1.7em) !important;
+    transition: none !important;
+  }
+  .js .cws-hline,
+  .js [data-lines] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+.js:not([data-hydrated]) [data-lines] {
+  animation: cws-failsafe 0.01s linear 3.5s forwards;
+}
+
+/* Keyframes used by components (Tailwind arbitrary animate-[...] values) */
+@keyframes cws-grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-6%, 4%); }
+  40% { transform: translate(5%, -7%); }
+  60% { transform: translate(-3%, 9%); }
+  80% { transform: translate(8%, 2%); }
+  100% { transform: translate(-2%, -5%); }
+}
+@keyframes cws-leak {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(-6%, 8%) scale(1.15); }
+}
+@keyframes cws-drift-a {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(12%, 10%) scale(1.2); }
+}
+@keyframes cws-drift-b {
+  from { transform: translate(0, 0) scale(1.1); }
+  to { transform: translate(-14%, 8%) scale(0.92); }
+}
+@keyframes cws-drift-c {
+  from { transform: translate(0, 0) scale(0.95); }
+  to { transform: translate(8%, -12%) scale(1.15); }
+}
+@keyframes cws-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes cws-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes cws-pop {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes cws-tick {
+  from { transform: translateY(-60%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* ?qa=1 unrolls sticky stories so one full-page screenshot shows every step with its media */
+html[data-qa] .cws-story-sticky,
+html[data-qa] .cws-phone-desktop {
+  display: none !important;
+}
+html[data-qa] .cws-story-inline {
+  display: block !important;
+  max-width: 34rem;
+}
+html[data-qa] .cws-phone-mobile {
+  display: block !important;
+}
+html[data-qa] .cws-story-text {
+  grid-column: 1 / -1;
+}

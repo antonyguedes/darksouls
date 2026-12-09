@@ -1,0 +1,57 @@
+---
+import { HeroVideoStage } from "@/components/cinematic/HeroVideoStage";
+import { AmbientParticleDust } from "@/components/cinematic/AmbientParticleDust";
+import { WordMaskReveal } from "@/components/cinematic/WordMaskReveal";
+import { Reveal } from "@/components/cinematic/Reveal";
+import { SplitIconCTA } from "@/components/cinematic/SplitIconCTA";
+import Tale from "@/components/Tale.astro";
+import { hero, tr, type Lang } from "@/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const m = hero.media;
+---
+
+<div id="inicio" class="hero-pin">
+<div class="hero-burn relative z-[2]" data-burn-hero>
+  <HeroVideoStage
+    client:load
+    src={m.src}
+    webm={m.webm}
+    mobileSrc={m.mobileSrc}
+    poster={m.poster}
+    edgeColor={m.edgeColor}
+    objectPosition={m.objectPosition}
+    mobileObjectPosition={m.mobileObjectPosition}
+    scrim={["top", "bottom", "left"]}
+    scrimStrength={0.82}
+    loop="once"
+    pauseControl={false}
+  >
+    <div class="relative flex min-h-[100svh] flex-col justify-end">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-[24svh] bg-gradient-to-b from-bg/75 via-bg/30 to-transparent"></div>
+      <AmbientParticleDust client:idle shape="square" density={4} size={1.5} speed={7} color="255 222 160" />
+      <div class="container-cine relative pb-[max(3.5rem,10vh)]">
+        <div class="max-w-[50rem]">
+          <Reveal delay={0.15} y={14} className="eyebrow text-fg/75 text-shadow-media">{tr(hero.eyebrow, lang)}</Reveal>
+          <WordMaskReveal
+            as="h1"
+            text={hero.headline}
+            delay={0.25}
+            stagger={90}
+            duration={1.3}
+            className="mt-5 font-display text-display text-shadow-display"
+            accentClassName="cws-accent font-display italic text-fg/70"
+          />
+          <Tale text={tr(hero.lede, lang)} delay={1} speed={11} class="mt-7 max-w-[31rem] text-lede text-fg/85 text-shadow-media [text-wrap:pretty]" />
+          <Reveal delay={1.1} className="mt-9">
+            <SplitIconCTA href={hero.cta.href} label={tr(hero.cta.label, lang)} variant="solid" size="lg" />
+          </Reveal>
+        </div>
+      </div>
+    </div>
+  </HeroVideoStage>
+</div>
+</div>

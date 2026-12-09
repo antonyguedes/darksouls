@@ -1,0 +1,19 @@
+---
+import { fog, tr, type Lang } from "@/content";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<div class="fog-gate" aria-hidden="true" data-fog>
+  <div class="fog-core"></div>
+  <div class="fog-tex fog-tex-a" data-fog-layer></div>
+  <div class="fog-tex fog-tex-b" data-fog-layer></div>
+  <div class="absolute inset-0 grid place-items-center">
+    <p class="fog-prompt flex items-center gap-3 text-[max(0.72rem,10.5px)] font-semibold uppercase tracking-[0.32em]">
+      <svg viewBox="0 0 10 10" class="size-2.5" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h2v2h2v2h2v2H8v2H6v2H4V8H2V6H0V4h2V2h2z"></path></svg>
+      {tr(fog.prompt, lang)}
+    </p>
+  </div>
+</div>

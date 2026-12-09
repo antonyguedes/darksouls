@@ -1,0 +1,21 @@
+---
+/**
+ * A name written in fire (the art credit in the footer): the letters glow white-hot, like embers, and pixel
+ * flames rise from their own shapes, with sparks. The text stays real text; the fire is drawn behind it by
+ * scripts/fire-name.ts. Without JavaScript it is still the glowing name.
+ */
+interface Props {
+  text: string;
+  class?: string;
+}
+const { text, class: cls } = Astro.props;
+---
+
+<span class:list={["fire-name", cls]} data-fire-name>
+  <canvas class="fire-name-flames" aria-hidden="true"></canvas>
+  <span class="fire-name-text"><span class="fire-name-base" aria-hidden="true"></span>{text}</span>
+</span>
+
+<script>
+  import "@/scripts/fire-name";
+</script>

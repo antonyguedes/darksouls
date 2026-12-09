@@ -1,0 +1,106 @@
+---
+import { Reveal } from "@/components/cinematic/Reveal";
+import { WordMaskReveal } from "@/components/cinematic/WordMaskReveal";
+import SceneMedia from "@/components/SceneMedia.astro";
+import Tale from "@/components/Tale.astro";
+import { tr, ui, type Lang, type Scene } from "@/content";
+
+interface Props {
+  scene: Scene;
+  lang: Lang;
+}
+
+const { scene: s, lang } = Astro.props;
+const align = s.side === "right" ? "md:justify-end" : "md:justify-start";
+const title = s.title ? tr(s.title, lang) : s.place;
+const crumb = s.crumb ? tr(s.crumb, lang) : s.kind === "boss" ? title : s.place;
+const eyebrow = s.part ? `${s.fase} · ${s.part}` : `${s.fase} / 15`;
+
+// where the secret sits on the art, for the same cover crop the artwork uses
+const pct = (v: string | undefined, i: number) => (v ? parseFloat(v.split(" ")[i]) / 100 : 0.5);
+const m = s.media;
+const pos = "position" in m ? m.position : undefined;
+const posM = "mobilePosition" in m ? m.mobilePosition : undefined;
+const sec = s.secret;
+const box = sec
+  ? [
+      `--ar-d:${sec.ratio}`,
+      `--ar-m:${sec.ratioM}`,
+      `--px-d:${pct(pos, 0)}`,
+      `--py-d:${pct(pos, 1)}`,
+      `--px-m:${m.kind === "image" ? 0.5 : pct(posM, 0)}`,
+      `--py-m:${m.kind === "image" ? 0.5 : pct(posM, 1)}`,
+    ].join(";")
+  : "";
+const spot = sec
+  ? [
+      `--sx-d:${sec.spot.x}`,
+      `--sy-d:${sec.spot.y}`,
+      `--sw-d:${sec.spot.w}`,
+      `--sh-d:${sec.spot.h}`,
+      `--sx-m:${sec.spotM.x}`,
+      `--sy-m:${sec.spotM.y}`,
+      `--sw-m:${sec.spotM.w}`,
+      `--sh-m:${sec.spotM.h}`,
+    ].join(";")
+  : "";
+---
+
+<article id={s.id} class:list={["scene", `scene-${s.kind}`]} data-scene data-fase={s.fase} data-side={s.side} data-crumb={crumb} data-bright={s.bright ? "" : undefined}>
+  <SceneMedia media={s.media} />
+  <p class="sr-only">{tr(s.media.alt, lang)}</p>
+
+  {
+    sec && (
+      <div class="scene-ui" data-stateful>
+        <div class="cover-box" style={box}>
+          <button type="button" class="secret-spot" data-secret-open={sec.id} data-theme={sec.theme} style={spot} aria-label={tr(sec.label, lang)} aria-haspopup="dialog">
+            {sec.theme === "light" ? (
+              <span class="wisp" aria-hidden="true" />
+            ) : (
+              <span class="secret-mark" aria-hidden="true">
+                <svg viewBox="0 0 48 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 7c2.5-4 4.5 3 7 0s3-4.5 5.5-.5 4 3 6.5-1 4.5 2.5 6.5.5 3-3.5 5.5 0 3.5 2 5.5-1.5 3 1 5.5.5" />
+                </svg>
+              </span>
+            )}
+            <span class="secret-msg" aria-hidden="true">
+              {tr(sec.hint, lang)}
+            </span>
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    s.kind === "area" && (
+      <header class="relative z-[1] grid min-h-[64svh] place-items-center overflow-x-clip px-5 pt-[8svh] text-center max-md:min-h-[72svh] max-md:place-items-start max-md:justify-items-center max-md:pt-[16svh]">
+        <div class="relative">
+          <div aria-hidden="true" class="area-scrim pointer-events-none absolute -inset-x-[30%] -inset-y-[75%] -z-10" />
+          <Reveal y={12} className="eyebrow text-fg/80 text-shadow-media">
+            {`${tr(ui.stage, lang)} `}<span class="text-fg [font-variant-numeric:lining-nums]">{eyebrow}</span>
+          </Reveal>
+          <div class="cws-horizon mt-5 flex items-center justify-center gap-6 md:gap-9" data-observe>
+            <span aria-hidden="true" class="cws-hline hidden h-px w-[clamp(2.5rem,7vw,7rem)] origin-right bg-fg/40 md:block" />
+            <WordMaskReveal as="h3" text={s.place} stagger={110} duration={1.3} className="area-name text-shadow-display [text-wrap:balance]" />
+            <span aria-hidden="true" class="cws-hline hidden h-px w-[clamp(2.5rem,7vw,7rem)] origin-left bg-fg/40 md:block" />
+          </div>
+          {s.subtitle && (
+            <Reveal delay={0.35} className="mt-5 font-display text-[clamp(1.25rem,1.9vw,1.7rem)] italic text-fg/90 [text-shadow:0_1px_2px_rgb(0_0_0/0.6),0_2px_18px_rgb(0_0_0/0.5)]">
+              {tr(s.subtitle, lang)}
+            </Reveal>
+          )}
+        </div>
+      </header>
+    )
+  }
+
+  <div class:list={["scene-copy container-cine relative z-[1] flex", align]}>
+    <div class="narration">
+      <span class="narration-mark" aria-hidden="true"></span>
+      {s.kind !== "area" && <h3 class="narration-title">{title}</h3>}
+      <Tale text={tr(s.body, lang)} class="narration-text" />
+    </div>
+  </div>
+</article>

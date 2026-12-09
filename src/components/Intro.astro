@@ -1,0 +1,115 @@
+---
+/**
+ * The prologue: Dark Souls' opening narration, told stanza by stanza over the Age of Ancients.
+ * Lines are written as they are spoken (in sync with the narration when the sound is on), the scene
+ * answers the words (fire, lightning, miasma, the Darksign…) and it ends on a black screen with
+ * the last sentence burning. scripts/intro.ts runs the clock; still mode shows the whole text at once.
+ * The voice is on by default; when the browser holds it until a first key, click or tap, the opening waits on
+ * a "press any key" card.
+ */
+import { AmbientParticleDust } from "@/components/cinematic/AmbientParticleDust";
+import Tale from "@/components/Tale.astro";
+import { intro } from "@/intro";
+import { tr, type Lang } from "@/content";
+
+interface Props {
+  lang: Lang;
+  label: string;
+}
+const { lang, label } = Astro.props;
+const ui = intro.ui;
+// when each word is written: the English voice's own timing, or Portuguese words spread over the spoken spans
+const spread = (segs?: [number, number, number][]) =>
+  segs?.flatMap(([n, from, to]) => Array.from({ length: n }, (_, k) => Math.round((from + ((to - from) * k) / n) * 100) / 100));
+const startsFor = (line: { words?: number[]; ptSegs?: [number, number, number][] }) => (lang === "en" ? line.words : spread(line.ptSegs));
+---
+
+<div class="intro" data-intro data-beat="fog" data-state="idle" data-lead={intro.lead} data-fate-at={intro.fate.at} data-audio-length={intro.audio.length}>
+  <h2 class="sr-only">{label}</h2>
+  <div class="intro-stage">
+    <div class="intro-art" aria-hidden="true">
+      <picture>
+        <source media="(max-aspect-ratio: 4/5)" srcset={intro.art.tall} />
+        <img src={intro.art.wide} alt="" width="480" height="270" decoding="async" class="pixelated" />
+      </picture>
+    </div>
+    <div class="intro-fog intro-fog-a" aria-hidden="true"></div>
+    <div class="intro-fog intro-fog-b" aria-hidden="true"></div>
+    <div class="intro-glow" aria-hidden="true"></div>
+    <div class="intro-cold" aria-hidden="true"></div>
+    <div class="intro-miasma" aria-hidden="true"></div>
+    <div class="intro-flash" aria-hidden="true"></div>
+    <div class="intro-dark" aria-hidden="true"></div>
+    <div class="intro-darksign" aria-hidden="true"></div>
+    <div class="intro-embers" aria-hidden="true">
+      <AmbientParticleDust client:visible shape="square" density={5} size={1.8} speed={36} color="255 150 60" />
+    </div>
+
+    <div class="intro-text" data-stateful>
+      {
+        intro.stanzas.map((stanza, i) => (
+          <div class="intro-stanza" data-stanza={i}>
+            {stanza.map((line) => (
+              <Tale
+                text={line[lang]}
+                manual
+                speed={70}
+                starts={startsFor(line)}
+                dur={line.dur}
+                class="intro-line"
+                data-at={line.at}
+                data-end={line.at + line.dur}
+                data-beat={line.beat}
+              />
+            ))}
+          </div>
+        ))
+      }
+      <div class="intro-fate" data-fate>
+        <Tale text={intro.fate[lang]} manual speed={120} starts={startsFor(intro.fate)} dur={intro.fate.dur} class="intro-fate-line" />
+      </div>
+    </div>
+
+    <div class="intro-controls">
+      <button type="button" class="intro-btn" data-intro-sound aria-pressed="true" data-on={tr(ui.soundOn, lang)} data-off={tr(ui.soundOff, lang)}>
+        <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+          ><path d="M11 5 6 9H3v6h3l5 4z"></path><path class="intro-wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg
+        >
+        <span data-intro-sound-label>{tr(ui.soundOff, lang)}</span>
+      </button>
+      <button type="button" class="intro-btn" data-intro-skip>
+        {tr(ui.skip, lang)}
+        <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+          ><path d="m6 5 7 7-7 7M14 5v14"></path></svg
+        >
+      </button>
+      <button type="button" class="intro-btn" data-intro-replay hidden>
+        <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+          ><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg
+        >
+        {tr(ui.replay, lang)}
+      </button>
+    </div>
+    <p class="intro-next" aria-hidden="true">{tr(ui.next, lang)} ↓</p>
+    <!-- the title card the browser asks for: sound may only start after a key, a click or a tap -->
+    <p class="intro-press" data-stateful>
+      <span class="intro-press-key">{tr(ui.pressKey, lang)}</span>
+      <span class="intro-press-tap">{tr(ui.pressTap, lang)}</span>
+    </p>
+
+    <audio data-intro-audio preload="none">
+      <source src={intro.audio.webm} type="audio/webm" />
+      <source src={intro.audio.m4a} type="audio/mp4" />
+    </audio>
+
+    <!-- heat haze for the burning words -->
+    <svg class="absolute size-0" aria-hidden="true" focusable="false">
+      <filter id="intro-heat" x="-10%" y="-40%" width="120%" height="180%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.06" numOctaves="2" seed="3" result="n">
+          <animate attributeName="baseFrequency" dur="6s" values="0.012 0.06;0.016 0.09;0.012 0.06" repeatCount="indefinite"></animate>
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+      </filter>
+    </svg>
+  </div>
+</div>

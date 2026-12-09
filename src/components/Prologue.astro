@@ -1,0 +1,23 @@
+---
+import Intro from "@/components/Intro.astro";
+import Scene from "@/components/Scene.astro";
+import { prologue, tr, type Lang } from "@/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const label = tr(prologue.label, lang);
+---
+
+<section class="act" data-act data-chapter={prologue.id} data-chapter-label={label} aria-label={label}>
+  <!-- fire transitions (scripts/burn.ts): where the hero has burned away (the prologue's anchor), when the first
+       stage switches on under the stage, and the span of the burn into it -->
+  <span id={prologue.id} class="burn-mark burn-mark-start" data-chapter-mark aria-hidden="true"></span>
+  <span class="burn-mark burn-mark-scene" data-scene-mark={prologue.scene.id} aria-hidden="true"></span>
+  <span class="burn-mark burn-mark-from" data-burn-from aria-hidden="true"></span>
+  <span class="burn-mark burn-mark-to" data-burn-to aria-hidden="true"></span>
+  <Intro lang={lang} label={label} />
+  <Scene scene={prologue.scene} lang={lang} />
+  <div aria-hidden="true" style="height:55svh"></div>
+</section>

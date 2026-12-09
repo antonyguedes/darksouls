@@ -1,0 +1,62 @@
+---
+/**
+ * The artwork behind one scene. Sources live in data-* attributes and are armed by journey.ts when the
+ * scene gets close (28 artworks would otherwise load at once). Motion mode: a fixed full-screen layer that
+ * crossfades when its scene becomes active. Still mode (?qa=1 / reduced motion / no JS): a plain panel
+ * behind its own scene. The description of the art is in the scene's sr-only text, so media alt is empty.
+ */
+import { EdgeVignette } from "@/components/cinematic/Atmosphere";
+import type { SceneMedia } from "@/content";
+
+interface Props {
+  media: SceneMedia;
+}
+
+const { media: m } = Astro.props;
+const srcset = (base: string) => `${base}-1280.webp 1280w, ${base}-1920.webp 1920w, ${base}-2720.webp 2720w`;
+const pos = "position" in m && m.position ? m.position : "50% 50%";
+const posM = "mobilePosition" in m && m.mobilePosition ? m.mobilePosition : "50% 50%";
+---
+
+<div class="scene-media" data-scene-media data-kind={m.kind} aria-hidden="true" style={`--op:${pos};--op-m:${posM}`}>
+  <div class="scene-zoom">
+    {
+      m.kind === "image" && (
+        <picture>
+          <source media="(max-width: 767px)" data-srcset={`${m.base}-m.webp`} type="image/webp" />
+          <img data-srcset={srcset(m.base)} data-src={`${m.base}-1920.webp`} sizes="100vw" alt="" width="2720" height="1530" decoding="async" />
+        </picture>
+      )
+    }
+    {m.kind === "gif" && <img class="pixelated" data-anim={m.src} data-still={m.still} alt="" width={m.width} height={m.height} decoding="async" />}
+    {
+      m.kind === "video" && (
+        <Fragment>
+          {/* a frame first (and the only thing still mode ever loads); the clip is inert until armed */}
+          <img data-poster={m.poster} data-still={m.still} alt="" width="1920" height="1080" decoding="async" />
+          <template data-video>
+            <video muted playsinline preload="auto" loop={!m.once} data-once={m.once ? "" : undefined} poster={m.poster} disablepictureinpicture>
+              <source src={m.mobile} type="video/mp4" media="(max-width: 767px)" />
+              <source src={m.webm} type="video/webm" />
+              <source src={m.mp4} type="video/mp4" />
+            </video>
+          </template>
+        </Fragment>
+      )
+    }
+    {
+      m.kind === "portrait" && (
+        <Fragment>
+          <picture class="portrait-backdrop">
+            <img data-srcset={srcset(m.backdrop)} data-src={`${m.backdrop}-1920.webp`} sizes="100vw" alt="" width="2720" height="1530" decoding="async" />
+          </picture>
+          <div class="portrait-frame">
+            <img class="pixelated" data-anim={m.src} data-still={m.still} alt="" width={m.width} height={m.height} decoding="async" />
+          </div>
+        </Fragment>
+      )
+    }
+  </div>
+  <div class="scene-shade"></div>
+  <EdgeVignette strength={0.6} color="18 14 15" />
+</div>

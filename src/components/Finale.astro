@@ -1,0 +1,137 @@
+---
+import { AmbientParticleDust } from "@/components/cinematic/AmbientParticleDust";
+import { Reveal } from "@/components/cinematic/Reveal";
+import { WordMaskReveal } from "@/components/cinematic/WordMaskReveal";
+import Tale from "@/components/Tale.astro";
+import FireName from "@/components/FireName.astro";
+import { acts, finale, footer, site, tr, type Lang } from "@/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const b = finale.bonfire;
+const { fire, dark } = finale.choices;
+const finalAct = acts[acts.length - 1];
+const pill =
+  "inline-flex h-14 min-w-[11rem] items-center justify-center rounded-full px-8 text-[max(0.98rem,14px)] font-medium tracking-[-0.01em] transition-[transform,background-color,color,box-shadow] duration-300 hover:scale-[1.03] active:scale-[0.97]";
+---
+
+<section
+  class="finale relative isolate z-[2] overflow-clip"
+  data-finale
+  data-ending="none"
+  data-chapter={finalAct.id}
+  data-chapter-label={tr(finalAct.label, lang)}
+  data-crumb={tr(finale.crumb, lang)}
+  aria-label={tr(finale.crumb, lang)}
+>
+  <!-- the last scene (Gwyn) sinks into the dark before the choice -->
+  <div aria-hidden="true" class="h-[45svh] bg-gradient-to-b from-transparent to-bg"></div>
+  <div class="relative bg-bg">
+    <div class="ember-layer absolute inset-0" aria-hidden="true">
+      <AmbientParticleDust client:visible shape="square" density={2.4} size={1.5} speed={20} color="240 150 64" />
+    </div>
+    <div class="ember-layer ember-surge absolute inset-0 opacity-0" aria-hidden="true">
+      <AmbientParticleDust client:visible shape="square" density={6} size={2} speed={48} color="255 186 96" />
+    </div>
+
+    <!-- DOM order = mobile order (copy → fire → choice); on desktop the fire spans both rows on the right -->
+    <div
+      id={finale.id}
+      class="container-cine relative grid min-h-[100svh] content-center gap-10 py-20 md:grid-cols-2 md:grid-rows-[auto_auto] md:gap-x-8 md:gap-y-0"
+    >
+      <div class="max-md:text-center md:col-start-1 md:row-start-1 md:self-end">
+        <Reveal className="eyebrow">{tr(finale.eyebrow, lang)}</Reveal>
+        <WordMaskReveal as="h2" text={tr(finale.headline, lang)} stagger={80} duration={1.2} className="mt-6 max-w-[34rem] font-display text-h2 max-md:mx-auto" />
+        <Tale text={tr(finale.lede, lang)} delay={0.5} class="mt-6 max-w-[30rem] text-lede text-fg/80 max-md:mx-auto [text-wrap:pretty]" />
+      </div>
+
+      <Reveal delay={0.2} scale={0.96} className="relative mx-auto w-[168px] self-center md:col-start-2 md:row-span-2 md:row-start-1 md:w-[252px] lg:w-[168px] xl:w-[252px]">
+        <div class="kiln-light pointer-events-none absolute -inset-[70%] opacity-70" aria-hidden="true"></div>
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset={b.still} />
+          <img
+            src={b.gif}
+            data-anim={b.gif}
+            data-still={b.still}
+            data-bonfire
+            data-armed
+            alt={tr(b.alt, lang)}
+            width="84"
+            height="123"
+            loading="lazy"
+            decoding="async"
+            class="bonfire pixelated relative block h-auto w-full"
+          />
+        </picture>
+      </Reveal>
+
+      <div class="max-md:text-center md:col-start-1 md:row-start-2 md:self-start">
+        <Reveal delay={0.45} className="md:mt-10">
+          <div role="group" aria-label={tr(finale.choiceGroup, lang)} class="flex flex-wrap gap-3 max-md:justify-center">
+            <button type="button" data-choice="fire" aria-pressed="false" class:list={[pill, "bg-accent text-accent-ink"]}>{tr(fire.label, lang)}</button>
+            <button type="button" data-choice="dark" aria-pressed="false" class:list={[pill, "text-fg ring-1 ring-inset ring-fg/30 hover:ring-fg/60"]}>
+              {tr(dark.label, lang)}
+            </button>
+          </div>
+        </Reveal>
+
+        <div class="mt-8 min-h-[8.5rem]" aria-live="polite">
+          <div data-result="fire" hidden>
+            <p class="font-display text-[clamp(1.6rem,2.4vw,2.1rem)] leading-tight text-fg">{tr(fire.title, lang)}</p>
+            <Tale text={tr(fire.body, lang)} manual class="mt-2 max-w-[28rem] text-fg/75 max-md:mx-auto" />
+          </div>
+          <div data-result="dark" hidden>
+            <p class="font-display text-[clamp(1.6rem,2.4vw,2.1rem)] leading-tight text-fg">{tr(dark.title, lang)}</p>
+            <Tale text={tr(dark.body, lang)} manual class="mt-2 max-w-[28rem] text-fg/75 max-md:mx-auto" />
+          </div>
+          <a
+            data-restart
+            hidden
+            href={finale.restart.href}
+            class="group mt-6 inline-flex min-h-11 items-center gap-3 text-[max(0.9rem,13px)] text-fg/80 transition-colors hover:text-fg"
+          >
+            <span class="eyebrow text-accent">NG+</span>
+            <span class="underline decoration-fg/30 underline-offset-4 group-hover:decoration-fg">{tr(finale.restart.label, lang)}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <footer class="relative border-t border-line">
+      <div class="container-cine grid gap-8 py-10 text-[max(0.82rem,12px)] leading-[1.6] text-muted md:grid-cols-[1.4fr_1fr_auto] md:items-end">
+        <div>
+          <p class="font-display text-[1.35rem] text-fg">{site.name}</p>
+          <Tale text={tr(footer.note, lang)} speed={8} class="mt-3 max-w-[34rem]" />
+        </div>
+        <dl class="grid gap-2">
+          {
+            footer.credits.map((c) =>
+              c.fire ? (
+                // the name in flames sits above its label (DOM order stays label → name)
+                <div class="flex flex-col-reverse items-start gap-1">
+                  <dt class="eyebrow leading-[1.9]">{tr(c.label, lang)}</dt>
+                  <dd>
+                    <FireName text={c.value} />
+                  </dd>
+                </div>
+              ) : (
+                <div class="flex flex-col gap-1 sm:flex-row sm:gap-3">
+                  <dt class="eyebrow leading-[1.9]">{tr(c.label, lang)}</dt>
+                  <dd class="text-fg/85">{c.value}</dd>
+                </div>
+              ),
+            )
+          }
+        </dl>
+        <a href={footer.top.href} class="inline-flex min-h-11 items-center gap-2 text-fg/80 transition-colors hover:text-fg">
+          {tr(footer.top.label, lang)}
+          <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+            ><path d="M12 19V5M6 11l6-6 6 6"></path></svg
+          >
+        </a>
+      </div>
+    </footer>
+  </div>
+</section>

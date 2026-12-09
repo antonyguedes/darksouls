@@ -1,0 +1,40 @@
+---
+import Base from "@/layouts/Base.astro";
+import Hero from "@/components/Hero.astro";
+import Prologue from "@/components/Prologue.astro";
+import Act from "@/components/Act.astro";
+import FogGate from "@/components/FogGate.astro";
+import Finale from "@/components/Finale.astro";
+import { acts, type Lang } from "@/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<Base lang={lang}>
+  <main class="relative">
+    <Hero lang={lang} />
+    <Prologue lang={lang} />
+    <FogGate lang={lang} />
+    {
+      acts.map((act, i) => {
+        const last = i === acts.length - 1;
+        return (
+          <Fragment>
+            <Act act={act} lang={lang} runOut={last ? "0svh" : "55svh"} />
+            {!last && <FogGate lang={lang} />}
+          </Fragment>
+        );
+      })
+    }
+    <Finale lang={lang} />
+  </main>
+</Base>
+
+<script>
+  import "@/scripts/burn";
+  import "@/scripts/journey";
+  import "@/scripts/intro";
+</script>

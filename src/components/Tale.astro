@@ -1,0 +1,70 @@
+---
+/**
+ * Text told like a tale: letters catch fire one after another and cool to the text colour, with a breath
+ * after commas and a longer one after each sentence. Rendered at build time, so there is no layout shift.
+ * Screen readers get the plain sentence; the letters are aria-hidden.
+ * Starts when it enters the viewport ([data-observe] → [data-in]); `manual` leaves the start to a script
+ * (secret scenes, the verdict, the prologue). Still mode (?qa=1 / reduced motion) shows it all at once.
+ * `starts` (seconds per word) syncs the writing to a voice; `dur` fits the whole line into a duration.
+ */
+interface Props {
+  text: string;
+  as?: "p" | "div" | "span";
+  class?: string;
+  /** seconds before the first letter */
+  delay?: number;
+  /** ms per letter */
+  speed?: number;
+  manual?: boolean;
+  /** seconds: when each word is spoken (relative to the start) */
+  starts?: number[];
+  /** seconds: how long the whole writing takes */
+  dur?: number;
+  [attr: `data-${string}`]: string | number | undefined;
+}
+
+const { text, as: Tag = "p", class: className, delay = 0, speed = 13, manual = false, starts, dur, ...rest } = Astro.props;
+
+const PAUSE: Record<string, number> = { ",": 110, ";": 160, ":": 160, ".": 340, "!": 340, "?": 340, "…": 380, "—": 180 };
+const tokens = text.split(/\s+/).filter(Boolean).map((w) => [...w]);
+
+// natural pacing: one letter every `speed` ms, a breath after punctuation
+let t = 0;
+let words = tokens.map((chars) => {
+  const start = t;
+  t += chars.length * speed + speed;
+  t += PAUSE[chars[chars.length - 1]] ?? 0;
+  return { start, chars, speed };
+});
+const natural = t;
+
+if (starts && starts.length === tokens.length) {
+  // follow the voice: each word starts when it is spoken, its letters fill the time until the next word
+  const end = (dur ?? starts[starts.length - 1] + 1) * 1000;
+  words = tokens.map((chars, i) => {
+    const s = starts[i] * 1000;
+    const room = (i < tokens.length - 1 ? starts[i + 1] * 1000 : end) - s;
+    return { start: s, chars, speed: Math.max(18, Math.min(95, (room * 0.85) / chars.length)) };
+  });
+} else if (dur) {
+  const f = (dur * 1000) / natural;
+  words = words.map((w) => ({ start: w.start * f, chars: w.chars, speed: Math.max(18, w.speed * f) }));
+}
+
+const d0 = delay * 1000;
+const last = words[words.length - 1];
+const total = Math.round(d0 + last.start + last.chars.length * last.speed + 700);
+const wordStyle = (w: (typeof words)[number]) => `--d:${Math.round(d0 + w.start)}ms${w.speed !== speed ? `;--tale-speed:${Math.round(w.speed)}ms` : ""}`;
+---
+
+<Tag
+  class:list={["tale", className]}
+  data-tale
+  data-tale-ms={total}
+  data-observe={manual ? undefined : ""}
+  style={`--tale-speed:${speed}ms`}
+  {...rest}
+>
+  <span class="sr-only">{text}</span>
+  <span aria-hidden="true">{words.map((w, i) => <Fragment><span class="tale-w" style={wordStyle(w)}>{w.chars.map((c) => <span>{c}</span>)}</span>{i < words.length - 1 && " "}</Fragment>)}</span>
+</Tag>

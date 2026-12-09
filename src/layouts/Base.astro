@@ -1,0 +1,50 @@
+---
+import "@/styles/global.css";
+import displayFont from "@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2?url";
+import { CINEMATIC_BOOT } from "@/components/cinematic/_lib/boot";
+import { FilmGrainOverlay } from "@/components/cinematic/Atmosphere";
+import Smooth from "@/components/islands/Smooth";
+import Hud from "@/components/Hud.astro";
+import { asset, hero, langs, site, tr, type Lang } from "@/content";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const title = tr(site.meta.title, lang);
+const description = tr(site.meta.description, lang);
+---
+
+<!doctype html>
+<html lang={langs[lang].html} style={`background:${site.themeColor};--fog-a:url(${asset("/media/fog-a.webp")});--fog-b:url(${asset("/media/fog-b.webp")})`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={site.themeColor} />
+    <meta name="color-scheme" content="dark" />
+    {(Object.keys(langs) as Lang[]).map((l) => <link rel="alternate" hreflang={langs[l].html} href={langs[l].path} />)}
+    <link rel="alternate" hreflang="x-default" href={langs.pt.path} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={langs[lang].locale} />
+    <meta property="og:image" content={Astro.site ? new URL(hero.media.poster, Astro.site).toString() : hero.media.poster} />
+    <link rel="icon" href={asset("/favicon.svg")} type="image/svg+xml" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={hero.media.poster} as="image" fetchpriority="high" />
+    <script is:inline set:html={CINEMATIC_BOOT} />
+    <script is:inline>
+      try {
+        if (localStorage.getItem("cu-paused") === "1") document.documentElement.setAttribute("data-paused", "");
+      } catch (e) {}
+    </script>
+  </head>
+  <body class="bg-bg font-sans text-fg antialiased">
+    <Smooth client:load />
+    <Hud lang={lang} />
+    <slot />
+    <FilmGrainOverlay opacity={0.07} />
+  </body>
+</html>

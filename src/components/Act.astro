@@ -1,0 +1,46 @@
+---
+import { Reveal } from "@/components/cinematic/Reveal";
+import { WordMaskReveal } from "@/components/cinematic/WordMaskReveal";
+import Scene from "@/components/Scene.astro";
+import Secret from "@/components/Secret.astro";
+import { tr, type Chapter, type Lang } from "@/content";
+
+interface Props {
+  act: Chapter;
+  lang: Lang;
+  /** scroll runway before the chapter card (covered by the fog gate's lower half) */
+  runIn?: string;
+  /** scroll runway after the last scene (covered by the next fog gate's upper half) */
+  runOut?: string;
+}
+
+const { act, lang, runIn = "55svh", runOut = "55svh" } = Astro.props;
+const label = tr(act.label, lang);
+const plainTitle = tr(act.title, lang).replace(/\*/g, "");
+---
+
+<section class="act" data-act data-chapter={act.id} data-chapter-label={label} aria-label={`${label}: ${plainTitle}`}>
+  <div aria-hidden="true" style={`height:${runIn}`}></div>
+
+  <!-- Chapter card, after the fog: a dark title screen -->
+  <header id={act.id} class="act-head relative z-[1] grid min-h-[70svh] place-items-center px-5 py-16 text-center">
+    <div class="max-w-[44rem]">
+      <Reveal y={12} className="eyebrow">
+        {label}{act.count && <span>&nbsp;/&nbsp;{act.count}</span>}
+      </Reveal>
+      <WordMaskReveal as="h2" text={tr(act.title, lang)} stagger={90} duration={1.25} className="mt-6 font-display text-display [text-wrap:balance]" />
+      <Reveal delay={0.25} className="text-lede mx-auto mt-7 max-w-[34rem] text-fg/80 [text-wrap:pretty]">{tr(act.intro, lang)}</Reveal>
+    </div>
+  </header>
+
+  {
+    act.scenes.map((scene) => (
+      <Fragment>
+        <Scene scene={scene} lang={lang} />
+        {scene.secret && <Secret secret={scene.secret} lang={lang} />}
+      </Fragment>
+    ))
+  }
+
+  <div aria-hidden="true" style={`height:${runOut}`}></div>
+</section>

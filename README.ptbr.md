@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <i>“In the Age of Ancients, the world was unformed, shrouded by fog.”</i><br>
-  <sub>Na Era dos Antigos, o mundo era disforme, envolto em névoa.</sub>
+  <i>“Na Era dos Antigos, o mundo era disforme, envolto em névoa.”</i><br>
+  <sub><a href="https://antonyguedes.github.io/darksouls/">Dark Souls, abertura</a></sub>
 </p>
 
 <p align="center"><img src="docs/readme/divider.svg" width="46%" alt=""></p>

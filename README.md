@@ -10,7 +10,8 @@
 
 <p align="center">
   <i>“In the Age of Ancients, the world was unformed, shrouded by fog.”</i><br>
-  <sub>Dark Souls, the opening narration</sub>
+  <sub><a href="https://antonyguedes.github.io/darksouls/en">Dark Souls, the opening narration</a></sub>
+  <sub></sub>
 </p>
 
 <p align="center"><img src="docs/readme/divider.svg" width="46%" alt=""></p>

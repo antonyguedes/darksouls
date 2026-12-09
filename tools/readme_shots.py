@@ -2,11 +2,11 @@
 # dependencies = ["playwright>=1.48", "pillow>=10"]
 # ///
 """The READMEs' captures of the running site (docs/readme/): the cover burning into the prologue (animated),
-the prologue's Darksign, a scene, the final choice, the artist's name in flames (animated) and three phone
+the prologue's Darksign, a scene, the final choice, the credits' names in flames (animated) and three phone
 screens, from the English site (/en/, files ending in -en, for README.md) and the Portuguese one (/, plain
 names, for README.ptbr.md). Needs the dev server (pnpm dev).
-usage: uv run tools/readme_shots.py [BASE_URL] [en|pt] [JOB…]   (default http://127.0.0.1:4322, both languages;
-jobs: transicao marca cena final nome celular, all when none is given)"""
+usage: uv run tools/readme_shots.py [BASE_URL] [en|pt] [JOB…]   (default http://127.0.0.1:4322/darksouls, both
+languages; jobs: transicao marca cena final creditos celular, all when none is given)"""
 import io
 import shutil
 import subprocess
@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "readme"
-BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4322").rstrip("/")
+BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4322/darksouls").rstrip("/")
 DESK = {"width": 1440, "height": 900}
 PHONE = {"width": 390, "height": 844}
 
@@ -171,20 +171,21 @@ def finale(browser):
     ctx.close()
 
 
-def name_on_fire(browser):
+def credits_on_fire(browser):
     ctx, pg = open_page(browser, DESK, scale=2)
     for _ in range(2):
         pg.evaluate("() => scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'})")
         time.sleep(1.2)
-    # the name with its flames' room, and the label under it
-    box = pg.evaluate("""() => { const n = document.querySelector('[data-fire-name]'), a = n.getBoundingClientRect(), b = n.closest('div').querySelector('dt').getBoundingClientRect();
-      const x = Math.min(a.left, b.left), y = Math.min(a.top, b.top); return { x, y, w: Math.max(a.right, b.right) - x, h: Math.max(a.bottom, b.bottom) - y }; }""")
+    # every name with its flames' room, and the labels under them
+    box = pg.evaluate("""() => { const rs = [...document.querySelectorAll('[data-fire-name]')].flatMap(n => [n.getBoundingClientRect(), n.closest('div').querySelector('dt').getBoundingClientRect()]);
+      const x = Math.min(...rs.map(r => r.left)), y = Math.min(...rs.map(r => r.top));
+      return { x, y, w: Math.max(...rs.map(r => r.right)) - x, h: Math.max(...rs.map(r => r.bottom)) - y }; }""")
     clip = {"x": box["x"] - 34, "y": box["y"] - 26, "width": box["w"] + 68, "height": box["h"] + 34}
     frames = []
     for _ in range(48):
         frames.append(pg.screenshot(clip=clip))
         pg.wait_for_timeout(45)
-    animate(frames, "zedotagger.webp", 16, round(clip["width"] * 2), quality=70)
+    animate(frames, "creditos.webp", 16, round(clip["width"] * 2), quality=70)
     ctx.close()
 
 
@@ -237,7 +238,7 @@ if __name__ == "__main__":
             "marca": lambda: prologue(browser, 199.3, [9.5], "marca-sombria.webp"),
             "cena": lambda: scene(browser, "fase-02", "cena.webp"),
             "final": lambda: finale(browser),
-            "nome": lambda: name_on_fire(browser),
+            "creditos": lambda: credits_on_fire(browser),
             "celular": lambda: phones(browser),
         }
         for LANG in langs:

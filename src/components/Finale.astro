@@ -105,21 +105,21 @@ const pill =
           <p class="font-display text-[1.35rem] text-fg">{site.name}</p>
           <Tale text={tr(footer.note, lang)} speed={8} class="mt-3 max-w-[34rem]" />
         </div>
-        <dl class="grid gap-2">
+        <dl class="flex flex-wrap items-end gap-x-10 gap-y-6">
           {
             footer.credits.map((c) =>
               c.fire ? (
-                // the name in flames sits above its label (DOM order stays label → name)
+                // the names in flames, side by side, each above its label (DOM order stays label → name)
                 <div class="flex flex-col-reverse items-start gap-1">
                   <dt class="eyebrow leading-[1.9]">{tr(c.label, lang)}</dt>
                   <dd>
-                    <FireName text={c.value} />
+                    <FireName text={c.value} href={c.href} label={tr(footer.profile, lang)} />
                   </dd>
                 </div>
               ) : (
                 <div class="flex flex-col gap-1 sm:flex-row sm:gap-3">
                   <dt class="eyebrow leading-[1.9]">{tr(c.label, lang)}</dt>
-                  <dd class="text-fg/85">{c.value}</dd>
+                  <dd class="text-fg/85">{c.href ? <a href={c.href} target="_blank" rel="noopener noreferrer" class="underline decoration-fg/30 underline-offset-4 hover:decoration-fg">{c.value}<span class="sr-only">, {tr(footer.profile, lang)}</span></a> : c.value}</dd>
                 </div>
               ),
             )

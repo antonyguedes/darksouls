@@ -17,7 +17,7 @@ Escala: desktop (≥ 1024px) roda a 75% da escala base (raiz em 75%, aprovada pe
 | Ato III · As Almas dos Lordes | Darkroot, Sif, Valley of Drakes, New Londo, Quatro Reis, Archives, Seath, Demon Ruins, Lost Izalith, Leito do Caos, Catacumbas (2), Tomb of the Giants, Nito | áreas com banner; chefes com o nome como título da narração | idem | artes 8–14 |
 | ↯ Segredo | Darkroot → Oolacile Sanctuary → volta | a luz pálida da floresta | clarão branco a partir da luz | arte 8-III |
 | Ato Final · A Primeira Chama | Kiln, Gwyn, a escolha | cartela → Kiln → Gwyn → fogueira + 2 CTAs + veredito contado | fogo: brasas intensificam; trevas: a fogueira esfria | arte 15, 15-II, bonfire-sprite.gif |
-| Rodapé | nota de fã + crédito da arte | o nome do artista escrito em chamas, acima do rótulo | fogo em pixel art que sobe das próprias letras, faíscas | — |
+| Rodapé | nota de fã + créditos (pixel art: zedotagger · design: devguedes) | os dois nomes escritos em chamas, lado a lado, cada um acima do rótulo e com link para o perfil no X | fogo em pixel art que sobe das próprias letras, faíscas; aviva no hover/foco | — |
 | ↯ Névoa | entre todos os capítulos | faixa de 110svh com núcleo opaco | scrub: a última cena escala 1→1.16 | fog-a/b.webp |
 | ↯ Fogo | capa → prólogo e prólogo → Fase 01 | a camada que sai fica presa e queima; os buracos mostram a próxima, já no lugar | scrub: máscara de 40 quadros + frente de fogo em pixel art (núcleo, chama, brasa, carvão, faíscas); a capa sobe de baixo, o fim do prólogo abre do centro, onde a frase queima | burn/rise-*, burn/spread-* (geradas) |
 

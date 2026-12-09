@@ -1612,7 +1612,7 @@ html[data-qa] .intro-press {
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--accent);
 }
 
-/* ---------- A name written in fire (the art credit): white-hot letters, pixel flames behind (scripts/fire-name.ts) ---------- */
+/* ---------- Names written in fire (the credits): white-hot letters, pixel flames behind (scripts/fire-name.ts) ---------- */
 .fire-name {
   position: relative;
   isolation: isolate;
@@ -1623,6 +1623,20 @@ html[data-qa] .intro-press {
   font-weight: 600;
   font-size: clamp(1.9rem, 2.4vw, 2.4rem);
   line-height: 1;
+  text-decoration: none;
+}
+/* as a link: the fire flares while it is hovered or focused (scripts/fire-name.ts); the text burns brighter */
+a.fire-name .fire-name-text {
+  transition: filter 0.35s ease;
+}
+a.fire-name:hover .fire-name-text,
+a.fire-name:focus-visible .fire-name-text {
+  filter: drop-shadow(0 0 1px rgb(36 10 4 / 0.95)) drop-shadow(0 0 0.4em rgb(255 150 50 / 0.85)) brightness(1.08);
+}
+a.fire-name:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+  border-radius: 6px;
 }
 .fire-name-flames {
   position: absolute;

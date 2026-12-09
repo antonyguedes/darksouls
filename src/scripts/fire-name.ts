@@ -5,6 +5,7 @@
  * one cell, drifts a cell sideways at random (with a slow sway) and cools, as in the old demo-scene fires;
  * the fuel burns unevenly along the word, so the fire rises in tongues that wander, and the counters of
  * o, e, a, d, g stay dark. Sparks leave from the tops. Colours: the art's fire palette (as in burn.ts).
+ * A name that is a link flares up (hotter, taller, more sparks) while it is hovered or focused.
  * Runs only while on screen and freezes with the pause button; still mode (?qa=1 / reduced motion) draws one
  * settled frame.
  */
@@ -59,6 +60,9 @@ type Fire = {
   sparks: Spark[];
   seen: boolean;
   gen: number;
+  /** hovered or focused (1) or not (0), and the flare easing towards it */
+  want: number;
+  flare: number;
 };
 
 /** size the grid to the name and find its fuel: the cells the letters cover, their tops, their counters */
@@ -152,8 +156,10 @@ async function lay(f: Fire) {
 
 /** s: the fire's clock, in seconds */
 function step(f: Fire, s: number) {
-  const { W, H, heat, cool } = f;
-  const gust = 0.93 + 0.05 * Math.sin(s * 1.9) + 0.04 * Math.sin(s * 5.1 + 1.3);
+  const { W, H, heat } = f;
+  f.flare += (f.want - f.flare) * 0.2;
+  const cool = f.cool / (1 + 0.45 * f.flare); // a stoked fire climbs higher
+  const gust = (0.93 + 0.05 * Math.sin(s * 1.9) + 0.04 * Math.sin(s * 5.1 + 1.3)) * (1 + 0.2 * f.flare);
   // the heat climbs a cell, drifts a cell sideways at random (the air sways slowly) and cools on the way
   const sway = 0.07 * Math.sin(s * 0.8) + 0.04 * Math.sin(s * 2.3 + 0.6);
   const toLeft = 0.2 + sway;
@@ -180,7 +186,7 @@ function step(f: Fire, s: number) {
   for (let j = 0; j < holes.length; j++) heat[holes[j]] = 0;
 
   // sparks leave from the tops of the letters
-  if (tops.length && Math.random() < 0.22 * gust) {
+  if (tops.length && Math.random() < 0.22 * gust * (1 + 2.5 * f.flare)) {
     const i = tops[(Math.random() * tops.length) | 0];
     f.sparks.push({ x: (i % W) + Math.random(), y: Math.floor(i / W) - 1, vx: (Math.random() - 0.5) * 0.5, vy: -(0.5 + Math.random() * 0.6), age: 0, life: 9 + Math.random() * 14, wob: Math.random() * 6 });
   }
@@ -262,7 +268,15 @@ document.querySelectorAll<HTMLElement>("[data-fire-name]").forEach((host) => {
   const ctx = canvas?.getContext("2d");
   if (!canvas || !text || !base || !ctx) return;
   const none = new Int32Array(0);
-  fires.push({ host, text, base, canvas, ctx, W: 0, H: 0, cool: 0.1, heat: new Float32Array(0), tops: none, holes: none, img: null, px: new Uint32Array(0), sparks: [], seen: false, gen: 0 });
+  const f: Fire = { host, text, base, canvas, ctx, W: 0, H: 0, cool: 0.1, heat: new Float32Array(0), tops: none, holes: none, img: null, px: new Uint32Array(0), sparks: [], seen: false, gen: 0, want: 0, flare: 0 };
+  fires.push(f);
+  if (host.matches("a")) {
+    const stoke = (on: number) => () => ((f.want = on), kick());
+    host.addEventListener("pointerenter", stoke(1));
+    host.addEventListener("pointerleave", stoke(0));
+    host.addEventListener("focus", stoke(1));
+    host.addEventListener("blur", stoke(0));
+  }
 });
 
 if (fires.length) {

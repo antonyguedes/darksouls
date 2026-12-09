@@ -884,9 +884,13 @@ export const footer = {
     pt: "Uma homenagem de fã, sem fins lucrativos e sem vínculo com a FromSoftware ou a Bandai Namco. Dark Souls e seus personagens pertencem aos seus donos.",
     en: "A non-profit fan tribute, not affiliated with FromSoftware or Bandai Namco. Dark Souls and its characters belong to their owners.",
   },
-  // Assinatura das artes: "zedotagger" veio do nome da pasta. Troque pelo nome que preferir.
-  // `fire`: o nome aparece escrito em chamas (FireName.astro).
-  credits: [{ label: { pt: "Pixel art e animações", en: "Pixel art & animation" }, value: "zedotagger", fire: true }] as { label: T; value: string; fire?: boolean }[],
+  // Os créditos, lado a lado. `fire`: o nome aparece escrito em chamas (FireName.astro); `href`: o nome leva ao perfil.
+  credits: [
+    { label: { pt: "Pixel art", en: "Pixel art" }, value: "zedotagger", href: "https://x.com/Zedotagger", fire: true },
+    { label: { pt: "Design", en: "Design" }, value: "devguedes", href: "https://x.com/devoguedes", fire: true },
+  ] as { label: T; value: string; href?: string; fire?: boolean }[],
+  /** read after a credit's name by screen readers: where the link goes */
+  profile: { pt: "perfil no X, abre em nova aba", en: "profile on X, opens in a new tab" },
   top: { label: { pt: "Voltar ao topo", en: "Back to top" }, href: "#inicio" },
 };
 

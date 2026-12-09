@@ -1,20 +1,25 @@
 ---
 /**
- * A name written in fire (the art credit in the footer): the letters glow white-hot, like embers, and pixel
+ * A name written in fire (the credits in the footer): the letters glow white-hot, like embers, and pixel
  * flames rise from their own shapes, with sparks. The text stays real text; the fire is drawn behind it by
- * scripts/fire-name.ts. Without JavaScript it is still the glowing name.
+ * scripts/fire-name.ts, and flares up while the name is hovered or focused. With `href` the name is a link
+ * (to the person's profile, in a new tab; `label` tells screen readers so). Without JavaScript it is still
+ * the glowing name.
  */
 interface Props {
   text: string;
+  href?: string;
+  label?: string;
   class?: string;
 }
-const { text, class: cls } = Astro.props;
+const { text, href, label, class: cls } = Astro.props;
+const Tag = href ? "a" : "span";
 ---
 
-<span class:list={["fire-name", cls]} data-fire-name>
+<Tag class:list={["fire-name", cls]} data-fire-name href={href} target={href ? "_blank" : undefined} rel={href ? "noopener noreferrer" : undefined}>
   <canvas class="fire-name-flames" aria-hidden="true"></canvas>
-  <span class="fire-name-text"><span class="fire-name-base" aria-hidden="true"></span>{text}</span>
-</span>
+  <span class="fire-name-text"><span class="fire-name-base" aria-hidden="true"></span>{text}</span>{href && label && <span class="sr-only">, {label}</span>}
+</Tag>
 
 <script>
   import "@/scripts/fire-name";
